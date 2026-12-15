@@ -1,0 +1,2 @@
+-- Inventory, lineup management and its navigation are now rendered by HUD.client.lua.
+-- Kept as a no-op so existing Studio installs replace the previous BALLERS UI.

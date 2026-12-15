@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>HUD preview (gần đúng theo code Lua)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* Bản xem trước GẦN ĐÚNG của HUD Roblox: số đo lấy từ UIKit.lua / HUD / InventoryUI / ShootingController ở 1600x900 */
+  :root { --ol: #172033; }
+  body { margin: 0; background: #111; }
+  #screen { position: relative; width: 1600px; height: 900px; overflow: hidden; font-family: "Fredoka One", "Fredoka", sans-serif; font-weight: 700;
+    background: url("bg_clean.jpg") center/cover; }
+  #screen::after { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,0.0); }
+  .abs { position: absolute; }
+  .t { position: absolute; display: flex; align-items: center; justify-content: center; color: #fff; white-space: nowrap;
+    paint-order: stroke fill; -webkit-text-stroke: 5px var(--ol); line-height: 1; }
+  .btn { position: absolute; }
+  .shadow, .face { position: absolute; inset: 0; border: 3.5px solid var(--ol); box-sizing: border-box; }
+  .shadow { transform: translateY(5px); }
+  .face { overflow: hidden; }
+  .inner { position: absolute; inset: 3px; border: 1.8px solid; opacity: .65; border-radius: inherit; }
+  .gloss { position: absolute; left: 5px; right: 5px; top: 4px; height: 38%; background: rgba(255,255,255,.22); border-radius: inherit; }
+  .pill { position: absolute; border-radius: 999px; background: rgba(23,32,51,.75); border: 2px solid rgba(255,255,255,.25); box-sizing: border-box; }
+  img.icon { position: absolute; object-fit: contain; }
+  body.aim .res, body.res .aim { display: none; }
+</style>
+</head>
+<body>
+<script>document.body.className = (location.hash || "#aim").slice(1);</script>
+<div id="screen">
+
+  <!-- O tien (HUD.client.lua): 268x94 tai (16,12), mat xanh la -->
+  <div class="btn" style="left:16px;top:12px;width:268px;height:94px">
+    <div class="shadow" style="border-radius:20px;background:#176322"></div>
+    <div class="face" style="border-radius:20px;background:linear-gradient(#A4F45B,#32B52D)">
+      <div class="inner" style="border-color:#D2FF9C"></div><div class="gloss"></div>
+      <img class="icon" src="../icons/cash.png" style="left:-2px;top:-6px;width:92px;height:92px">
+      <div class="t" style="left:92px;top:6px;width:168px;height:46px;justify-content:flex-start;font-size:42px;-webkit-text-stroke:6px var(--ol)">$12.5K</div>
+      <div class="pill" style="left:92px;top:56px;width:164px;height:30px;background:rgba(23,99,34,.85)">
+        <div class="t" style="inset:0;font-size:21px;color:#E6FFD0;-webkit-text-stroke:4px var(--ol)">+$240/s</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nut BALLERS (InventoryUI): 112x112, trai giua (x=20, tam y = 0.5*900 - 40) -->
+  <div class="btn" style="left:20px;top:354px;width:112px;height:112px">
+    <div class="shadow" style="border-radius:18px;background:#153F87"></div>
+    <div class="face" style="border-radius:18px;background:linear-gradient(#62DCFF,#1972DF)">
+      <div class="inner" style="border-color:#ABEBFF"></div><div class="gloss"></div>
+      <img class="icon" src="../icons/ball.png" style="left:21px;top:10px;width:70px;height:70px">
+      <div class="t" style="left:6px;top:79px;width:100px;height:28px;font-size:23px;-webkit-text-stroke:5px var(--ol)">BALLERS</div>
+    </div>
+    <div class="abs" style="left:91px;top:-9px;width:30px;height:30px;border-radius:50%;background:#E8323D;border:3px solid var(--ol);box-sizing:border-box">
+      <div class="t" style="inset:0;font-size:17px;-webkit-text-stroke:3px var(--ol)">3</div>
+    </div>
+  </div>
+  <div class="pill" style="left:16px;top:484px;width:160px;height:30px">
+    <div class="t" style="inset:0;font-size:16px;-webkit-text-stroke:3px var(--ol)">on court 3/5 slots</div>
+  </div>
+
+  <!-- Ten ro (ShootingController.info): tren thanh, 340x30, tam x = 800+110 -->
+  <div class="t aim" style="left:740px;top:201px;width:340px;height:30px;font-size:26px;-webkit-text-stroke:6px var(--ol)">Rusty Hoop · Makes 12</div>
+
+  <!-- Thanh timing: 78x360 tam (910, 423); track lui 8 -->
+  <div class="abs aim" style="left:871px;top:243px;width:78px;height:360px;border-radius:999px;background:#F4F7FF;border:4.5px solid var(--ol);box-sizing:border-box"></div>
+  <div class="abs aim" id="track" style="left:879px;top:251px;width:62px;height:344px;border-radius:999px;overflow:hidden;border:2.5px solid var(--ol);box-sizing:border-box;background:linear-gradient(#FF5A4A,#D9262E)"></div>
+  <!-- con truot -->
+  <div class="abs aim" id="slider" style="left:862px;width:95px;height:16px;border-radius:999px;background:#fff;border:3px solid var(--ol);box-sizing:border-box"></div>
+
+  <!-- TAP TO SHOOT! -->
+  <div class="t aim" style="left:730px;top:617px;width:360px;height:52px;font-size:46px;-webkit-text-stroke:8px var(--ol)">TAP TO SHOOT!</div>
+
+  <!-- Nut SHOOT: 156x156 goc phai duoi (-28,-36), anh qua bong + chu SHOOT -->
+  <div class="btn" style="left:1416px;top:708px;width:156px;height:156px">
+    <img class="icon" src="../icons/ball.png" style="left:-2px;top:-2px;width:160px;height:160px">
+    <div class="t" style="left:11px;top:58px;width:134px;height:47px;font-size:40px;-webkit-text-stroke:8px var(--ol)">SHOOT</div>
+  </div>
+
+  <!-- Chu ket qua: 560x150 tam (800, 216); PERFECT! cao 96 nghieng -4 do, "1 in 30" -->
+  <div class="abs res" style="left:520px;top:141px;width:560px;height:150px;transform:rotate(-4deg)">
+    <div class="t" style="left:0;top:0;width:560px;height:96px;font-size:92px;-webkit-text-stroke:12px var(--ol)">PERFECT!</div>
+    <div class="t" style="left:0;top:0;width:560px;height:96px;font-size:92px;-webkit-text-stroke:0;
+      background:linear-gradient(#FFF2B2,#FFD73C);-webkit-background-clip:text;background-clip:text;color:transparent">PERFECT!</div>
+    <div class="pill" style="left:185px;top:104px;width:190px;height:40px">
+      <div class="t" style="inset:0;font-size:28px;-webkit-text-stroke:5px var(--ol)">1 in 30</div>
+    </div>
+  </div>
+
+  <!-- +$250 bay len (HUD floatGain): 190x50 tai (0.42*1600, 0.56*900) -->
+  <div class="t res" style="left:577px;top:479px;width:190px;height:50px;font-size:44px;-webkit-text-stroke:8px var(--ol)">+$250</div>
+  <div class="t res" style="left:577px;top:479px;width:190px;height:50px;font-size:44px;-webkit-text-stroke:0;
+    background:linear-gradient(#E8FFB0,#7BE33A);-webkit-background-clip:text;background-clip:text;color:transparent">+$250</div>
+</div>
+<script>
+  // Vung mau giong ShotTiming.Bands (Target 0.86, Zones Perfect .035 Great .09 Good .17 Bad .3), ve rong truoc hep sau
+  const T = 0.86, Z = { Bad: 0.3, Good: 0.17, Great: 0.09, Perfect: 0.035 };
+  const C = { Bad: ["#FFB347", "#FF7A1F"], Good: ["#FFE45C", "#FFC21F"], Great: ["#7BEA5C", "#2FB84A"], Perfect: ["#FFF7B0", "#FFD43B"] };
+  const tr = document.getElementById("track"), H = 344 - 5;
+  for (const n of ["Bad", "Good", "Great", "Perfect"]) {
+    const f = Math.max(0, T - Z[n]), t = Math.min(1, T + Z[n]);
+    const d = document.createElement("div");
+    d.style.cssText = `position:absolute;left:0;right:0;top:${(1 - t) * H}px;height:${(t - f) * H}px;background:linear-gradient(${C[n][0]},${C[n][1]})`;
+    tr.appendChild(d);
+  }
+  const g = document.createElement("div");
+  g.style.cssText = "position:absolute;left:14%;width:20%;top:12px;bottom:12px;background:rgba(255,255,255,.28);border-radius:999px";
+  tr.appendChild(g);
+  const marks = [["PERFECT", T, 17], ["GREAT", (T - Z.Great + T - Z.Perfect) / 2, 17], ["GOOD", (T - Z.Good + T - Z.Great) / 2, 17], ["MISS", (T - Z.Bad) / 2, 17]];
+  for (const [txt, y, h] of marks) {
+    const l = document.createElement("div");
+    l.className = "t";
+    l.textContent = txt;
+    l.style.cssText = `left:4px;right:4px;top:${(1 - y) * H - h / 2}px;height:${h}px;font-size:${h - 1}px;-webkit-text-stroke:4px ${txt === "PERFECT" ? "#9C6A00" : "#172033"};color:${txt === "PERFECT" ? "#FFF9D6" : "#fff"}`;
+    tr.appendChild(l);
+  }
+  // con truot o giua vung Perfect + 3 tia moi ben
+  const s = document.getElementById("slider");
+  s.style.top = (251 + 2.5 + (1 - 0.5) * H - 8) + "px";
+  for (const sx of [-1, 1]) for (const [k, dy] of [[1, -9], [2, 0], [3, 9]]) {
+    const r = document.createElement("div");
+    const w = k === 2 ? 14 : 10;
+    r.style.cssText = `position:absolute;width:${w}px;height:4px;border-radius:9px;background:#fff;outline:1.5px solid #172033;
+      top:${8 + dy - 2 - 3}px;left:${sx > 0 ? 95 + 14 - w / 2 - 3 : -14 - w / 2 - 3}px;transform:rotate(${sx * dy * 2.2}deg)`;
+    s.appendChild(r);
+  }
+</script>
+</body>
+</html>

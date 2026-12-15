@@ -1,0 +1,25 @@
+# Asset nặng / chưa rõ giấy phép: giữ local
+/assets/
+/work/
+*.zip
+*.obj
+*.fbx
+*.blend
+*.blend1
+__pycache__/
+*.pyc
+.claude/
+*.rbxl.lock
+*.rbxlx.lock
+
+# Các place trung gian lớn (giữ place chính)
+/place/HustleForABetterLife_HubV1.rbxlx
+/place/HustleForABetterLife_HubCourtV2.rbxlx
+/place/HustleForABetterLife_PlotV2.rbxlx
+/place/HustleForABetterLife_PlotV3.rbxlx
+/place/HustleForABetterLife_PlotGardenV5.rbxlx
+/place/Place1_AnimeImports.rbxl
+/place/HustleForABetterLife_PlotV2.rbxl
+
+# runtime phụ trợ
+/tools/.runtime/
